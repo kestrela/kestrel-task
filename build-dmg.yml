@@ -1,0 +1,41 @@
+name: Build aikb dmg
+
+# 放到仓库的 .github/workflows/build-dmg.yml
+# 触发：Actions 页面手动点击，或 push 到 main
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-mac:
+    runs-on: macos-14          # Apple Silicon；要 Intel 版改成 macos-13
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install pake-cli
+        run: npm install -g pake-cli
+
+      - name: Build dmg
+        run: |
+          pake https://aikb.powersi.com \
+            --name "aikb-1.0.2" \
+            --targets dmg \
+            --identifier com.powersi.aikb
+
+      - name: Upload dmg
+        uses: actions/upload-artifact@v4
+        with:
+          name: aikb-dmg
+          path: |
+            *.dmg
+            *.app
+          if-no-files-found: error
+
+      # 可选：同时打一个 Intel 版
+      # 把上面 runs-on 改成 macos-13 再跑一遍即可
